@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task API Server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .status {
+            background: #f0fff4;
+            border: 2px solid #68d391;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #48bb78;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #2d3748;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .button-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-secondary {
+            background: white;
+            color: #667eea;
+            border-color: #667eea;
+        }
+
+        .button-secondary:hover {
+            background: #f7fafc;
+            transform: translateY(-2px);
+        }
+
+        .endpoints {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .endpoint {
+            display: flex;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .endpoint:last-child {
+            border-bottom: none;
+        }
+
+        .method {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .method.get { background: #bee3f8; color: #2c5282; }
+        .method.post { background: #c6f6d5; color: #22543d; }
+        .method.patch { background: #fed7d7; color: #742a2a; }
+        .method.delete { background: #feb2b2; color: #742a2a; }
+
+        .path {
+            color: #4a5568;
+            font-family: 'Courier New', monospace;
+            flex: 1;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .feature {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .feature-desc {
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #a0aec0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Task API Server</h1>
+        <p class="subtitle">A production-ready RESTful API for task management</p>
+
+        <div class="status">
+            <div class="status-dot"></div>
+            <span><strong>Server Status:</strong> <span id="status">Checking...</span></span>
+        </div>
+
+        <div class="section">
+            <h2>Getting Started</h2>
+            <div class="button-group">
+                <a href="/auth/v1/oauth/google/login" class="button button-primary" id="googleLogin">
+                    📧 Login with Google
+                </a>
+                <a href="/auth/v1/oauth/github/login" class="button button-primary" id="githubLogin">
+                    🐙 Login with GitHub
+                </a>
+                <a href="/health" class="button button-secondary">
+                    ❤️ Health Check
+                </a>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Key Features</h2>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-title">🔐 Dual Authentication</div>
+                    <div class="feature-desc">OAuth 2.0 + API Keys</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-title">📊 Per-User Databases</div>
+                    <div class="feature-desc">Complete data isolation</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-title">⚡ High Performance</div>
+                    <div class="feature-desc">Indexed lookups, WAL mode</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-title">🛡️ Production Ready</div>
+                    <div class="feature-desc">Rate limiting, validation</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-title">📦 Import/Export</div>
+                    <div class="feature-desc">Bulk operations</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-title">🏷️ ETag Support</div>
+                    <div class="feature-desc">Caching & concurrency</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Task API Endpoints</h2>
+            <div class="endpoints">
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="path">/task/v1/tasks</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="path">/task/v1/tasks</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="path">/task/v1/tasks/:id</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method patch">PATCH</span>
+                    <span class="path">/task/v1/tasks/:id</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method delete">DELETE</span>
+                    <span class="path">/task/v1/tasks/:id</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="path">/task/v1/tasks/export</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="path">/task/v1/tasks/import</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Documentation</h2>
+            <p style="color: #4a5568; margin-bottom: 15px;">
+                Full API documentation is available in the README.md file.
+                The OpenAPI specification (openapi.yaml) describes all task endpoints.
+            </p>
+            <div class="button-group">
+                <a href="/openapi.yaml" class="button button-secondary">
+                    📄 View OpenAPI Spec
+                </a>
+            </div>
+        </div>
+
+        <footer>
+            <p>Task API Server v1.0.0</p>
+            <p>Built with Node.js, Express, and SQLite</p>
+        </footer>
+    </div>
+
+    <script>
+        // Check server health and update status
+        async function checkHealth() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                const statusEl = document.getElementById('status');
+
+                if (data.status === 'ok') {
+                    statusEl.textContent = 'Online ✓';
+                    statusEl.style.color = '#2f855a';
+                } else {
+                    statusEl.textContent = 'Degraded';
+                    statusEl.style.color = '#d69e2e';
+                }
+            } catch (error) {
+                document.getElementById('status').textContent = 'Offline';
+                document.getElementById('status').style.color = '#c53030';
+            }
+        }
+
+        // Check OAuth provider availability
+        async function checkOAuthProviders() {
+            // This is a simple check - if OAuth is not configured, the buttons will still show
+            // but the server will return appropriate errors
+            // In production, you might want to query an endpoint that indicates which providers are available
+        }
+
+        checkHealth();
+        checkOAuthProviders();
+
+        // Refresh health check every 30 seconds
+        setInterval(checkHealth, 30000);
+    </script>
+</body>
+</html>
